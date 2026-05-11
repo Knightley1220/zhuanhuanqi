@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>万能文字处理器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f7ff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            max-width: 650px;
+            width: 100%;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .content {
+            padding: 28px 28px 36px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            letter-spacing: -0.3px;
+            color: #0a2b3e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: #e9ecf3;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-family: monospace;
+            color: #1e4b6e;
+        }
+        .sub {
+            color: #4a627a;
+            margin-bottom: 28px;
+            border-left: 4px solid #3b82f6;
+            padding-left: 14px;
+            font-size: 0.95rem;
+        }
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 1.5px solid #dce3ec;
+            border-radius: 28px;
+            background: #ffffff;
+            transition: 0.2s;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 20px;
+        }
+        textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+        .style-selector {
+            background: #f8fafc;
+            border-radius: 60px;
+            padding: 6px;
+            display: inline-flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+        }
+        .style-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #334155;
+        }
+        .style-btn.active {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            color: #0f172a;
+            font-weight: 600;
+        }
+        button.run-btn {
+            background: #0f2b3d;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 44px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 8px 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        button.run-btn:active {
+            transform: scale(0.97);
+            background: #1e3a5f;
+        }
+        .result-area {
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 16px 20px;
+            margin-top: 20px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-family: 'SF Mono', monospace;
+            font-size: 1rem;
+            line-height: 1.5;
+            border: 1px solid #e2edf7;
+        }
+        .result-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .copy-btn {
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            color: #4b6e8a;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 60px;
+            transition: 0.2s;
+        }
+        .footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 26px;
+            color: #7a8c9e;
+            border-top: 1px solid #eef2f8;
+            padding-top: 20px;
+        }
+        @media (max-width: 550px) {
+            .content { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="content">
+        <h1>
+            再也不用担心黑白有屏蔽词了
+            <span class="badge">⚙️ 添加了不会外显的空格符号</span>
+        </h1>
+        <div class="sub">作者：1425853514十四琛。在每个字符后面自动添加符号防止屏蔽，支持中文、英文、数字、标点和换行</div>
+
+        <div class="style-selector">
+            <button class="style-btn active" data-mode="append">✨ 末尾带符号</button>
+            <button class="style-btn" data-mode="between">🔗 仅字符间插入</button>
+        </div>
+
+        <textarea id="inputText" rows="4" placeholder="在这里输入任意文字…&#10;例如：你好 对皮姐！"></textarea>
+
+        <button class="run-btn" id="convertBtn">
+            <span>⚡</span> 立即转换
+        </button>
+
+        <div class="result-area" id="resultArea">
+            <div class="result-label">
+                <span>📋 转换结果</span>
+                <button class="copy-btn" id="copyBtn">📄 复制结果</button>
+            </div>
+            <div id="outputText" style="min-height: 60px;">—</div>
+        </div>
+
+        <div class="footer">
+            🔹 规则：在每个字符后面添加了不会影响阅读的空白符 🔹
+        </div>
+    </div>
+</div>
+
+<script>
+    // 预设符号（您可以随意修改这里）
+    const PRESET_SYMBOL = '⁣⁣⁣⁣⁣';
+
+    // 当前选择的模式（append: 末尾带符号, between: 仅字符间插入）
+    let currentMode = 'append';
+
+    // 获取 Dom 元素
+    const inputEl = document.getElementById('inputText');
+    const outputEl = document.getElementById('outputText');
+    const convertBtn = document.getElementById('convertBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const modeBtns = document.querySelectorAll('.style-btn');
+
+    // 处理文字的核心函数
+    function transformText(originalText, mode, symbol) {
+        if (!originalText) return '';
+        // 模式1: 在每个字符后面添加符号（包括最后一个字符）
+        if (mode === 'append') {
+            return originalText.split('').map(char => char + symbol).join('');
+        }
+        // 模式2: 仅在字符之间插入符号（末尾不加符号）
+        else { // mode === 'between'
+            return originalText.split('').join(symbol);
+        }
+    }
+
+    // 刷新结果
+    function updateResult() {
+        const rawText = inputEl.value;
+        const result = transformText(rawText, currentMode, PRESET_SYMBOL);
+        if (result === '') {
+            outputEl.innerHTML = '—';
+        } else {
+            outputEl.innerText = result;
+        }
+    }
+
+    // 转换按钮点击事件
+    convertBtn.addEventListener('click', () => {
+        updateResult();
+    });
+
+    // 复制结果
+    copyBtn.addEventListener('click', async () => {
+        const resultText = outputEl.innerText;
+        if (resultText === '—') {
+            alert('还没有转换结果，请先输入文字并点击转换～');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(resultText);
+            const originalText = copyBtn.innerText;
+            copyBtn.innerText = '✅ 已复制！';
+            setTimeout(() => {
+                copyBtn.innerText = originalText;
+            }, 1800);
+        } catch (err) {
+            alert('无法复制，但可以手动选择复制');
+        }
+    });
+
+    // 切换模式（append / between）
+    modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // 更新按钮样式
+            modeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            // 更新当前模式
+            currentMode = btn.getAttribute('data-mode');
+            // 如果已有内容且用户点击过转换，可以自动刷新，但为了防止意外，保持点击转换才刷新是一种明确的设计
+            // 但这里可以顺手把之前的转换结果显示成新模式的效果，体验更好
+            updateResult();
+        });
+    });
+
+    // 初始化示例（让第一次打开页面更直观）
+    inputEl.value = 'Hello 对皮 👋';
+    updateResult();
+</script>
+</body>
+</html>
